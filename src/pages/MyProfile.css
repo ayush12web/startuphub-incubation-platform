@@ -1,0 +1,162 @@
+.mp-page {
+  color: #20243a;
+  padding: 4px 0 32px;
+}
+
+.mp-heading {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+
+.mp-eyebrow {
+  color: #777b91;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  margin: 0 0 8px;
+}
+
+.mp-heading h1 {
+  font-size: 30px;
+  letter-spacing: -0.8px;
+  margin: 0;
+}
+
+.mp-subtitle {
+  color: #777b91;
+  font-size: 14px;
+  margin: 9px 0 0;
+}
+
+.mp-avatar {
+  align-items: center;
+  background: #efedff;
+  border-radius: 50%;
+  color: #6256c8;
+  display: flex;
+  font-size: 20px;
+  font-weight: 800;
+  height: 62px;
+  justify-content: center;
+  width: 62px;
+}
+
+.mp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.mp-card {
+  background: #fff;
+  border: 1px solid #e9eaf1;
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.mp-card-heading {
+  border-bottom: 1px solid #eff0f5;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+}
+
+.mp-card-heading h2 {
+  font-size: 17px;
+  margin: 0 0 7px;
+}
+
+.mp-card-heading p {
+  color: #777b91;
+  font-size: 13px;
+  margin: 0;
+}
+
+.mp-fields {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mp-fields-single {
+  grid-template-columns: 1fr;
+}
+
+.mp-fields label {
+  color: #454960;
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  font-weight: 700;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mp-fields input,
+.mp-fields select,
+.mp-fields textarea {
+  background: #fff;
+  border: 1px solid #e2e4ed;
+  border-radius: 9px;
+  color: #20243a;
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+  padding: 12px 13px;
+  width: 100%;
+}
+
+.mp-fields input:focus,
+.mp-fields select:focus,
+.mp-fields textarea:focus {
+  border-color: #8c82e8;
+  box-shadow: 0 0 0 3px rgba(98, 86, 200, 0.1);
+}
+
+.mp-fields textarea {
+  resize: vertical;
+}
+
+.mp-form-footer {
+  align-items: center;
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+.mp-saved-message {
+  color: #36845d;
+  font-size: 13px;
+  margin: 0;
+}
+
+.mp-save-button {
+  background: #6256c8;
+  border: 1px solid #6256c8;
+  border-radius: 9px;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 12px 22px;
+}
+
+.mp-save-button:hover {
+  background: #5145b6;
+}
+
+@media (max-width: 650px) {
+  .mp-card {
+    padding: 18px;
+  }
+
+  .mp-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .mp-heading h1 {
+    font-size: 25px;
+  }
+}

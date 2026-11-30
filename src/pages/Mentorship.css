@@ -1,0 +1,518 @@
+.mentorship-page {
+  width: 100%;
+  padding: 32px;
+  box-sizing: border-box;
+  color: #1f2937;
+}
+
+.mentorship-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  margin-bottom: 26px;
+}
+
+.mentorship-eyebrow {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: #6d5bd0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
+.mentorship-header h1 {
+  margin: 0;
+  color: #172033;
+  font-size: 30px;
+  font-weight: 750;
+}
+
+.mentorship-header p {
+  margin: 10px 0 0;
+  color: #748094;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.mentorship-header-icon {
+  display: flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: #f1edff;
+  color: #6d5bd0;
+  font-size: 24px;
+}
+
+.mentorship-banner {
+  position: relative;
+  display: flex;
+  min-height: 190px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  overflow: hidden;
+  margin-bottom: 28px;
+  padding: 28px 32px;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #6554c8, #8876df);
+  color: #ffffff;
+  box-sizing: border-box;
+}
+
+.mentorship-banner-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 570px;
+}
+
+.mentorship-banner-copy > span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  opacity: 0.85;
+}
+
+.mentorship-banner h2 {
+  margin: 12px 0 8px;
+  font-size: 25px;
+  line-height: 1.3;
+}
+
+.mentorship-banner p {
+  max-width: 520px;
+  margin: 0;
+  color: #eeeaff;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.mentorship-banner-art {
+  position: relative;
+  width: 150px;
+  height: 130px;
+  flex-shrink: 0;
+}
+
+.mentorship-banner-art span {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.mentorship-banner-art span:nth-child(1) {
+  top: 8px;
+  right: 20px;
+  width: 74px;
+  height: 74px;
+  font-size: 30px;
+}
+
+.mentorship-banner-art span:nth-child(2) {
+  right: 75px;
+  bottom: 4px;
+  width: 58px;
+  height: 58px;
+  font-size: 24px;
+}
+
+.mentorship-banner-art span:nth-child(3) {
+  right: 0;
+  bottom: 8px;
+  width: 35px;
+  height: 35px;
+}
+
+.mentorship-controls {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.mentorship-search {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  padding: 0 15px;
+  border: 1px solid #e5e8ef;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #8a94a6;
+}
+
+.mentorship-search > span {
+  font-size: 22px;
+}
+
+.mentorship-search input {
+  width: 100%;
+  padding: 13px 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #293346;
+  font-size: 13px;
+}
+
+.mentorship-search input::placeholder {
+  color: #9aa3b2;
+}
+
+.mentorship-controls select {
+  min-width: 190px;
+  padding: 0 14px;
+  border: 1px solid #e5e8ef;
+  border-radius: 10px;
+  outline: none;
+  background: #ffffff;
+  color: #4c5668;
+  font-size: 13px;
+}
+
+.mentorship-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.mentorship-section-heading h2 {
+  margin: 0;
+  color: #202a3b;
+  font-size: 19px;
+}
+
+.mentorship-section-heading p {
+  margin: 6px 0 0;
+  color: #8993a5;
+  font-size: 12px;
+}
+
+.mentorship-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.mentor-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #e9edf3;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 4px 18px rgba(25, 35, 55, 0.03);
+}
+
+.mentor-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.mentor-avatar {
+  display: flex;
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.mentor-avatar.purple {
+  background: #eeeaff;
+  color: #6d5bd0;
+}
+
+.mentor-avatar.pink {
+  background: #fff0f6;
+  color: #c04c85;
+}
+
+.mentor-avatar.blue {
+  background: #eaf4ff;
+  color: #3d78b9;
+}
+
+.mentor-avatar.orange {
+  background: #fff2e5;
+  color: #b97832;
+}
+
+.mentor-availability {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border-radius: 20px;
+  background: #eef9f2;
+  color: #39845b;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.mentor-availability-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #49a873;
+}
+
+.mentor-card h3 {
+  margin: 0;
+  color: #202a3b;
+  font-size: 17px;
+}
+
+.mentor-role {
+  margin: 7px 0 0;
+  color: #596579;
+  font-size: 13px;
+}
+
+.mentor-role span {
+  color: #8993a5;
+}
+
+.mentor-experience {
+  margin: 7px 0 0;
+  color: #8993a5;
+  font-size: 12px;
+}
+
+.mentor-expertise {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 18px 0;
+}
+
+.mentor-expertise span {
+  padding: 6px 9px;
+  border: 1px solid #eceaf5;
+  border-radius: 7px;
+  background: #faf9ff;
+  color: #6a5cb3;
+  font-size: 11px;
+}
+
+.mentor-request-button {
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 9px;
+  background: #6d5bd0;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.mentor-request-button:hover {
+  background: #5b49bd;
+}
+
+.mentor-request-button.requested,
+.mentor-request-button:disabled {
+  background: #e8f5ed;
+  color: #39845b;
+  cursor: default;
+}
+
+.mentorship-empty {
+  padding: 45px 20px;
+  border: 1px dashed #d9d5ed;
+  border-radius: 14px;
+  background: #fbfaff;
+  text-align: center;
+}
+
+.mentorship-empty > div {
+  margin-bottom: 10px;
+  color: #8b7ce0;
+  font-size: 30px;
+}
+
+.mentorship-empty h3 {
+  margin: 0;
+  color: #34304f;
+  font-size: 16px;
+}
+
+.mentorship-empty p {
+  margin: 8px 0 0;
+  color: #7c8293;
+  font-size: 13px;
+}
+
+.mentorship-requests {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid #e4e0f7;
+  border-radius: 12px;
+  background: #f8f6ff;
+}
+
+.mentorship-requests h2 {
+  margin: 0;
+  color: #34304f;
+  font-size: 15px;
+}
+
+.mentorship-requests p {
+  margin: 8px 0 0;
+  color: #6c7182;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.mentorship-modal-overlay {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(21, 25, 40, 0.48);
+}
+
+.mentorship-modal {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  padding: 30px;
+  border-radius: 18px;
+  background: #ffffff;
+  box-sizing: border-box;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(15, 20, 40, 0.2);
+}
+
+.mentorship-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: #f3f4f7;
+  color: #667085;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.modal-avatar {
+  margin: 0 auto 16px;
+}
+
+.mentorship-modal h2 {
+  margin: 0;
+  color: #202a3b;
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+.mentorship-modal > p {
+  margin: 12px 0 24px;
+  color: #748094;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.mentorship-modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.mentorship-cancel-button,
+.mentorship-confirm-button {
+  padding: 11px 16px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.mentorship-cancel-button {
+  border: 1px solid #e2e5ec;
+  background: #ffffff;
+  color: #596579;
+}
+
+.mentorship-confirm-button {
+  border: 1px solid #6d5bd0;
+  background: #6d5bd0;
+  color: #ffffff;
+}
+
+@media (max-width: 850px) {
+  .mentorship-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .mentorship-page {
+    padding: 20px 14px;
+  }
+
+  .mentorship-banner {
+    padding: 24px 20px;
+  }
+
+  .mentorship-banner h2 {
+    font-size: 21px;
+  }
+
+  .mentorship-banner-art {
+    display: none;
+  }
+
+  .mentorship-controls {
+    flex-direction: column;
+  }
+
+  .mentorship-controls select {
+    min-height: 44px;
+  }
+
+  .mentor-card {
+    padding: 18px;
+  }
+
+  .mentor-card-top {
+    flex-wrap: wrap;
+  }
+
+  .mentorship-modal {
+    padding: 26px 20px;
+  }
+
+  .mentorship-modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .mentorship-cancel-button,
+  .mentorship-confirm-button {
+    width: 100%;
+  }
+}
