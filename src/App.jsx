@@ -1,8 +1,10 @@
 
 import { useState } from "react";
 import "./App.css";
+
 import StudentDashboard from "./pages/StudentDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
+import MentorDashboard from "./pages/MentorDashboard";
 
 function Brand({ light = false }) {
   return (
@@ -45,7 +47,15 @@ function Icon({ name, size = 18 }) {
   return <svg {...common} aria-hidden="true">{icons[name]}</svg>;
 }
 
-function AuthInput({ icon, label, placeholder, type = "text", value, onChange, showPassword, togglePassword }) {
+function AuthInput({
+  icon,
+  label,
+  placeholder,
+  type = "text",
+  value,
+  onChange,
+  togglePassword,
+}) {
   return (
     <div className="form-field">
       <label>{label}</label>
@@ -319,7 +329,6 @@ function AuthStory() {
   );
 }
 
-
 export default function App() {
   const [mode, setMode] = useState("login");
   const [loggedIn, setLoggedIn] = useState(false);
@@ -336,29 +345,18 @@ export default function App() {
   }
 
   if (loggedIn) {
-  if (selectedRole === "student") {
-    return <StudentDashboard onLogout={handleLogout} />;
-  }
+    if (selectedRole === "student") {
+      return <StudentDashboard onLogout={handleLogout} />;
+    }
 
-  if (selectedRole === "admin") {
-    return <AdminDashboard />;
-  }
+    if (selectedRole === "admin") {
+      return <AdminDashboard onLogout={handleLogout} />;
+    }
 
-  return (
-    <main className="auth-page">
-      <section className="auth-form-wrap">
-        <h2>Mentor workspace</h2>
-        <p>This workspace will be developed in the next milestone.</p>
-        <button
-          className="primary-btn"
-          onClick={handleLogout}
-        >
-          Back to login
-        </button>
-      </section>
-    </main>
-  );
-}
+    if (selectedRole === "mentor") {
+      return <MentorDashboard onLogout={handleLogout} />;
+    }
+  }
 
   return (
     <main className="auth-page">

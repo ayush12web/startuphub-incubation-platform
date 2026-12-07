@@ -1,0 +1,269 @@
+
+.mentor-profile-page {
+  width: 100%;
+  color: #25233a;
+  padding-bottom: 30px;
+}
+
+.mp-page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.mp-eyebrow {
+  color: #7955c8;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.mp-page-heading h1 {
+  margin: 7px 0;
+  font-size: 27px;
+  font-weight: 700;
+}
+
+.mp-page-heading p {
+  margin: 0;
+  color: #858296;
+  font-size: 14px;
+}
+
+.mp-edit-btn,
+.mp-save-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 11px 18px;
+  background: #7652c8;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.mp-edit-btn:hover,
+.mp-save-btn:hover {
+  background: #6240ad;
+}
+
+.mp-profile-banner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 25px;
+  margin-bottom: 22px;
+  background: linear-gradient(110deg, #f1ecff, #faf8ff);
+  border: 1px solid #e9e1ff;
+  border-radius: 13px;
+}
+
+.mp-avatar {
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #7652c8;
+  color: white;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.mp-banner-info h2 {
+  margin: 0 0 5px;
+  font-size: 21px;
+}
+
+.mp-banner-info p {
+  margin: 0 0 8px;
+  color: #7652c8;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mp-banner-info span {
+  color: #777389;
+  font-size: 13px;
+}
+
+.mp-verified {
+  margin-left: auto;
+  padding: 8px 12px;
+  border-radius: 20px;
+  background: #e6f7ee;
+  color: #258452;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mp-verified span {
+  margin-right: 5px;
+}
+
+.mp-success-message {
+  padding: 12px 15px;
+  margin-bottom: 18px;
+  border: 1px solid #bce8cd;
+  border-radius: 8px;
+  background: #effaf3;
+  color: #237a49;
+  font-size: 13px;
+}
+
+.mp-section {
+  padding: 24px;
+  margin-bottom: 20px;
+  background: #ffffff;
+  border: 1px solid #eceaf2;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(35, 27, 65, 0.035);
+}
+
+.mp-section-heading {
+  margin-bottom: 23px;
+}
+
+.mp-section-heading h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+
+.mp-section-heading p {
+  margin: 0;
+  color: #918da0;
+  font-size: 12px;
+}
+
+.mp-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.mp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mp-field label {
+  color: #514d62;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mp-field input,
+.mp-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 13px;
+  border: 1px solid #e5e2ed;
+  border-radius: 8px;
+  outline: none;
+  background: #ffffff;
+  color: #302d40;
+  font-family: inherit;
+  font-size: 13px;
+  transition: 0.2s ease;
+}
+
+.mp-field input:focus,
+.mp-field textarea:focus {
+  border-color: #9576dc;
+  box-shadow: 0 0 0 3px rgba(118, 82, 200, 0.09);
+}
+
+.mp-field input:disabled,
+.mp-field textarea:disabled {
+  background: #f8f7fa;
+  color: #777389;
+  cursor: default;
+}
+
+.mp-field textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.mp-full-width {
+  grid-column: 1 / -1;
+}
+
+.mp-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 5px 0 20px;
+}
+
+.mp-cancel-btn {
+  padding: 11px 18px;
+  border: 1px solid #dedbe8;
+  border-radius: 8px;
+  background: white;
+  color: #625d72;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mp-cancel-btn:hover {
+  background: #f7f5fa;
+}
+
+.mp-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 15px 17px;
+  border: 1px solid #e8e2fa;
+  border-radius: 9px;
+  background: #faf8ff;
+  color: #6c5b99;
+}
+
+.mp-note span {
+  font-size: 17px;
+}
+
+.mp-note p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 700px) {
+  .mp-page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .mp-profile-banner {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    padding: 18px;
+  }
+
+  .mp-verified {
+    margin-left: 0;
+  }
+
+  .mp-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mp-full-width {
+    grid-column: auto;
+  }
+
+  .mp-section {
+    padding: 18px;
+  }
+}
