@@ -2,119 +2,71 @@
 
 ## 1. Architecture Overview
 
-StartupHub is planned as a three-tier web application:
+StartupHub is a three-tier web application:
 
-1. **Presentation layer:** React frontend built with JavaScript and Vite.
-2. **Application layer:** Node.js and Express.js backend.
-3. **Data layer:** Supabase-hosted PostgreSQL database.
+1. **Presentation layer:** React, JavaScript, and Vite frontend.
+2. **Application layer:** Node.js and Express.js REST API.
+3. **Data and identity layer:** Supabase Auth, PostgreSQL, Row Level Security, and (for application documents) Supabase Storage.
 
-The frontend communicates with the backend through REST APIs. The backend validates requests, applies business rules and permissions, and queries PostgreSQL.
+The frontend sends JSON requests to the Express API. The backend validates requests, verifies Supabase access tokens, applies role/business rules, and uses the authenticated user's JWT for Supabase database and Storage requests.
 
 ## 2. Architecture Diagram
 
-```mermaid
-flowchart TB
-    U[Platform Users]
-
-    U --> ST[Student / Startup Founder]
-    U --> AD[Administrator]
-    U --> ME[Mentor]
-
-    subgraph FRONTEND[Presentation Layer - Frontend]
-        ST --> UI[React + JavaScript + Vite]
-        AD --> UI
-        ME --> UI
-        UI --> DASH[Role-Based Dashboards]
-        DASH --> PAGES[Profiles, Applications, Screening, Mentorship, Reports]
-    end
-
-    subgraph BACKEND[Application Layer - Backend]
-        API[Node.js + Express.js]
-        ROUTES[REST API Routes]
-        AUTH[Authentication and Authorization]
-        VALID[Request Validation]
-        LOGIC[Business Logic]
-        QUERY[SQL Queries]
-
-        API --> ROUTES
-        ROUTES --> AUTH
-        AUTH --> VALID
-        VALID --> LOGIC
-        LOGIC --> QUERY
-    end
-
-    subgraph DATA[Data Layer]
-        DB[(Supabase PostgreSQL)]
-        TABLES[Users, Profiles, Startups, Applications, Evaluations, Mentorship]
-        DB --- TABLES
-    end
-
-    PAGES <-->|HTTPS / REST / JSON| API
-    QUERY <-->|SQL over PostgreSQL connection| DB
+```text
+[Student / Mentor / Admin]
+           |
+           v
+[React + JavaScript + Vite]
+           | HTTPS / REST / JSON + Supabase access token
+           v
+[Node.js + Express.js API]
+           |
+           +--> Authentication middleware (Supabase Auth getUser)
+           |
+           +--> Role checks (has_role RPC)
+           |
+           +--> Controllers and service layer
+           |
+           v
+[Supabase client using user's JWT]
+           |
+           +--> Supabase PostgreSQL + RLS
+           |
+           +--> Supabase Storage (private application-documents bucket; setup pending)
 ```
 
-## 3. Layer Responsibilities
+## 3. Responsibilities
 
-### 3.1 Presentation Layer – Frontend
+### Frontend
 
-**Technology:** React, JavaScript, Vite
+- Render role-specific dashboards and forms.
+- Collect and display profile, startup, application, evaluation, and notification data.
+- Send requests to the backend and display API responses.
 
-Responsibilities:
+### Backend
 
-- Display the user interface.
-- Provide separate dashboards based on user roles.
-- Collect form data and display validation feedback.
-- Show application status, evaluations, and progress.
-- Send requests to backend REST APIs.
-- Display responses and error messages.
+- Expose REST endpoints through Express routers.
+- Verify Supabase access tokens.
+- Check roles through the database `has_role(_role)` function.
+- Validate request values and apply business rules.
+- Use the user's JWT for Supabase queries so RLS applies.
+- Return consistent JSON responses and handle errors.
 
-### 3.2 Application Layer – Backend
+### Supabase
 
-**Technology:** Node.js, Express.js
+- Supabase Auth manages authentication identities and sessions.
+- PostgreSQL stores application data and enforces constraints and RLS.
+- Storage is intended for private application documents; bucket and Storage policies still need database/project setup.
 
-Responsibilities:
+## 4. Security Boundaries
 
-- Define and expose REST API endpoints.
-- Authenticate users and authorize role-specific actions.
-- Validate incoming request data.
-- Apply application and incubation business rules.
-- Execute database queries.
-- Handle errors and return consistent JSON responses.
+- Keep the Supabase URL and anon/publishable key in backend environment configuration; never expose a service-role key to clients.
+- Verify access tokens with Supabase Auth.
+- Use the authenticated user's JWT for data access so RLS is not bypassed.
+- Validate request input and uploaded file signatures as well as declared MIME type.
+- Keep application documents private and issue short-lived signed URLs only after metadata access is allowed by RLS.
+- Use HTTPS and appropriate production CORS origins.
 
-### 3.3 Data Layer – Database
+## 5. Current Integration Dependencies
 
-**Technology:** Supabase PostgreSQL
-
-Responsibilities:
-
-- Store user accounts and profiles.
-- Store startup and team information.
-- Maintain applications and application history.
-- Store screening and evaluation records.
-- Maintain mentor assignments and sessions.
-- Store milestones, progress reports, and notification records.
-
-## 4. Request and Response Flow
-
-1. A user performs an action in the React frontend.
-2. The frontend sends an HTTP request to an Express API endpoint.
-3. Backend middleware authenticates the user and checks permissions.
-4. The backend validates the request and runs the required business logic.
-5. The backend executes SQL queries against Supabase PostgreSQL.
-6. PostgreSQL returns the query result.
-7. Express sends an appropriate JSON response.
-8. The frontend updates the interface.
-
-## 5. Security Boundaries
-
-- Keep database credentials and JWT secrets in backend environment variables.
-- Never expose a database password or Supabase service-role key in frontend code.
-- Enforce role and record-level permissions on the backend.
-- Validate and sanitize incoming data.
-- Use parameterized SQL queries to reduce SQL injection risk.
-- Validate uploaded file type and size.
-- Use HTTPS in production.
-
-## 6. Implementation Note
-
-This document describes the target architecture. The existing Figma-generated frontend is the starting point. The Express backend and Supabase database integration must be implemented and tested separately.
+The backend code expects database-side support for the auth profile/role trigger, an atomic application-status RPC, and the private `application-documents` Storage bucket with policies. These items are not present in the supplied schema/RLS text and must be completed before end-to-end integration testing.

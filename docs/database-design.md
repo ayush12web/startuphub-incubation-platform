@@ -1,96 +1,93 @@
-# StartupHub – Database Design (Proposal)
+# StartupHub – Database Design
 
 ## 1. Database Overview
 
-StartupHub will use **Supabase PostgreSQL** as its relational database. The Node.js and Express.js backend is planned to connect to PostgreSQL using the `pg` package and parameterized SQL queries. Prisma will not be used.
+StartupHub uses **Supabase PostgreSQL**. The Express backend accesses application data through `@supabase/supabase-js` using the authenticated user's access token. Row Level Security (RLS) is the record-level access boundary. Prisma and direct `pg` queries are not used by the current backend.
 
-This document is a proposed starting design. Table fields, constraints, and relationships must be finalized against the organization's actual incubation process before migrations are applied.
+The table and column names below reflect the schema supplied for the database-integration branch. The SQL schema and RLS policy files in that branch remain the source of truth.
 
-## 2. Proposed Tables
+## 2. Tables
 
-| Table | Purpose |
+| Table | Main purpose |
 |---|---|
-| `users` | Login identity, email, password hash, and role |
-| `student_profiles` | Student-specific profile information |
-| `mentor_profiles` | Mentor profile and expertise |
-| `startups` | Startup details and founder/owner reference |
-| `startup_members` | Members associated with a startup |
-| `applications` | Startup incubation applications and current status |
-| `application_history` | Record of application status changes |
-| `documents` | Uploaded document metadata and storage path |
-| `screenings` | Screening outcomes, notes, and reviewer |
-| `evaluations` | Evaluation scores, feedback, and evaluator |
-| `mentorship_assignments` | Links mentors to startups |
-| `mentorship_sessions` | Scheduled or completed mentorship sessions |
-| `milestones` | Startup goals and target dates |
-| `progress_reports` | Periodic startup progress updates |
-| `notifications` | User notifications |
-| `announcements` | Platform-wide or role-specific announcements |
-| `audit_logs` | Important administrative and security actions |
+| `roles` | Role names such as student, mentor, and admin |
+| `users` | Public profile linked to `auth.users` |
+| `user_roles` | Many-to-many user-to-role assignments |
+| `students` | Student profile fields |
+| `mentors` | Mentor profile and expertise |
+| `admins` | Admin-specific profile metadata |
+| `startups` | Startup details and creator |
+| `startup_members` | Users associated with startups |
+| `applications` | Student applications to startups and current status |
+| `application_documents` | Document metadata and private Storage object path |
+| `application_status_history` | Audit history of status changes |
+| `mentor_assignments` | Mentor-to-startup assignments |
+| `evaluations` | Evaluation result, feedback, and recommendation |
+| `evaluation_criteria` | Criteria and maximum scores |
+| `evaluation_scores` | Per-criterion score for an evaluation |
+| `notifications` | User notifications and read state |
 
-## 3. Main Relationships
+## 3. Important Relationships
 
-- A user may have a student profile or mentor profile according to their role.
-- A student may own or be associated with one or more startups, depending on the final business rules.
-- A startup can have multiple team members.
-- A startup can submit applications over time, subject to the organization's rules.
-- An application can have multiple history, screening, and evaluation records.
-- A startup can have multiple documents, milestones, and progress reports.
-- A mentor can be assigned to multiple startups.
-- A startup can have mentorship sessions through its mentor assignments.
-- A user can receive multiple notifications.
+- `users.id` references `auth.users.id`.
+- `students.user_id`, `mentors.user_id`, and `admins.user_id` reference `users.id`.
+- `user_roles` joins `users` and `roles`.
+- `startups.created_by` references `users.id`.
+- `startup_members` joins `startups` and `users`.
+- `applications.student_id` references `students.user_id`; `applications.startup_id` references `startups.id`.
+- `application_documents` and `application_status_history` reference `applications.id`.
+- `mentor_assignments.mentor_id` references `mentors.user_id`; `startup_id` references `startups.id`.
+- `evaluations` references `applications.id` and `users.id` through `evaluated_by`.
+- `evaluation_scores` references `evaluations.id` and `evaluation_criteria.id`.
+- `notifications.user_id` references `users.id`.
 
-## 4. Relationship Diagram
+## 4. Application Status Values
 
-```mermaid
-erDiagram
-    USERS ||--o| STUDENT_PROFILES : has
-    USERS ||--o| MENTOR_PROFILES : has
-    USERS ||--o{ STARTUPS : owns
-    STARTUPS ||--o{ STARTUP_MEMBERS : includes
-    USERS ||--o{ STARTUP_MEMBERS : joins
-    STARTUPS ||--o{ APPLICATIONS : submits
-    APPLICATIONS ||--o{ APPLICATION_HISTORY : records
-    APPLICATIONS ||--o{ SCREENINGS : receives
-    APPLICATIONS ||--o{ EVALUATIONS : receives
-    STARTUPS ||--o{ DOCUMENTS : has
-    USERS ||--o{ MENTORSHIP_ASSIGNMENTS : mentor
-    STARTUPS ||--o{ MENTORSHIP_ASSIGNMENTS : assigned
-    MENTORSHIP_ASSIGNMENTS ||--o{ MENTORSHIP_SESSIONS : schedules
-    STARTUPS ||--o{ MILESTONES : tracks
-    STARTUPS ||--o{ PROGRESS_REPORTS : reports
-    USERS ||--o{ NOTIFICATIONS : receives
-```
+The `applications.application_status` constraint permits:
 
-This is a conceptual relationship diagram, not a final SQL schema. Foreign keys and optional relationships should be confirmed during database design.
+- `pending`
+- `under_review`
+- `accepted`
+- `rejected`
 
-## 5. Database Design Guidelines
+The agreed workflow is `pending → under_review → accepted/rejected`. Accepted and rejected are terminal states unless a separately approved reopening process is designed. The backend status service is intentionally not connected until the atomic database RPC name, parameters, and implementation are available.
 
-- Give each table a primary key.
-- Use foreign keys to maintain valid relationships.
-- Add unique constraints for fields such as user email where appropriate.
-- Use timestamps such as `created_at` and `updated_at`.
-- Store password hashes, never plain-text passwords.
-- Use transactions for operations that must succeed or fail together.
-- Use parameterized queries in the backend.
-- Add indexes for frequently searched or joined columns.
-- Keep a history of important application status changes.
-- Define retention and access rules for uploaded documents and personal data.
+## 5. Mentor Assignment Values
 
-## 6. Supabase Responsibilities
+`mentor_assignments.assignment_status` permits `active`, `completed`, and `cancelled`. The schema has a unique constraint on `(mentor_id, startup_id)`, so a second row for the same pair cannot be inserted. A reactivation workflow must update the existing row if that is the agreed business rule; the current backend does not silently invent that rule.
 
-Supabase will provide the managed PostgreSQL database. SQL schema and migration files will be maintained in the repository under `supabase/migrations/`.
+## 6. Evaluation Constraints
 
-If Supabase Storage is selected for uploaded documents, store file metadata and storage paths in PostgreSQL rather than storing large file contents directly in database rows.
+- `evaluations.overall_score` is nullable and constrained to 0–100.
+- `evaluations.recommendation` is nullable and constrained to `accept`, `reject`, or `reconsider`.
+- `evaluation_criteria.max_score` must be greater than zero.
+- `evaluation_scores.score` must be non-negative and is checked by the supplied trigger against its criterion's `max_score`.
+- One score per criterion per evaluation is enforced by a unique constraint.
 
-## 7. Pending Decisions
+## 7. RLS Summary
 
-Before implementing the final schema, confirm:
+The supplied RLS policies are authoritative. In summary:
 
-- Whether a student can own multiple startups.
-- Whether a startup can submit more than one application.
-- Which application statuses and transitions are allowed.
-- Whether mentors can be assigned by an administrator only.
-- Which documents are required at each stage.
-- Which records each role can view or edit.
-- Whether soft deletion and audit history are required.
+- Users, students, and mentors can read and update their own profile rows; admins can manage all user/student/mentor profiles.
+- Authenticated users can read roles and startups.
+- Users can read their own role assignments; admins can read all role assignments.
+- Students can create and read their own applications; admins can manage applications; mentors can read applications for actively assigned startups.
+- Students can read and insert documents for their own applications; admins can manage documents. The supplied table policies do not grant mentors document access.
+- Students and admins can read application status history; admins can manage it.
+- Mentors can read their own assignments; admins can manage assignments.
+- Students/admins can read evaluations according to the supplied policies; mentors can read evaluations for actively assigned startups and insert evaluations with their own `evaluated_by` ID.
+- Authenticated users can read evaluation criteria; admins manage criteria.
+- Evaluation scores are readable when the related evaluation is visible; mentors can insert scores for evaluations they created; admins can manage scores.
+- Users can read their own notifications and update only `is_read`; admins can create notifications and have the broader policy access defined in the SQL.
+
+The backend must continue using the user's JWT for Supabase requests so RLS remains effective. Do not replace this with a service-role client for normal user requests.
+
+## 8. Database-Side Dependencies Not Included in the Supplied SQL
+
+The supplied schema/RLS text does not include:
+
+1. The auth trigger that creates `public.users` and assigns the default student role after signup.
+2. The atomic application-status RPC that updates `applications` and inserts `application_status_history` in one transaction.
+3. The Supabase Storage bucket `application-documents` and its object-level policies.
+
+These must be implemented and reviewed on the database side before the corresponding backend features can be considered operational. No function name, RPC arguments, bucket settings, or Storage policy should be guessed by the backend.

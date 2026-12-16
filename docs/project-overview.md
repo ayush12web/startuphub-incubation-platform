@@ -25,10 +25,9 @@ StartupHub aims to bring these activities into one organized platform.
 
 - Register and sign in.
 - Complete a personal profile.
-- Create and maintain startup information.
-- Add startup team members.
+- Browse startups available for applications.
 - Submit applications and required documents.
-- Track application status and review feedback.
+- Track application status and feedback.
 - View mentorship details and progress information when applicable.
 
 ### Administrator
@@ -36,18 +35,15 @@ StartupHub aims to bring these activities into one organized platform.
 - Access the administration dashboard.
 - Manage user and startup records.
 - Review submitted applications and documents.
-- Conduct screening and request corrections.
-- Coordinate evaluations and record decisions.
-- Assign mentors to approved startups.
-- Monitor incubation progress and view reports.
+- Manage applications and record evaluation decisions.
+- Assign mentors to startups.
+- View administrative reports.
 
 ### Mentor
 
 - Access assigned startup information.
-- Review startup profiles and relevant documents.
-- Provide guidance and evaluation feedback.
-- Schedule or record mentorship sessions.
-- Review milestones and update progress notes.
+- Review assigned startup and application information permitted by RLS. The supplied policies do not grant mentors access to application documents.
+- Provide evaluation feedback for actively assigned startup applications.
 
 ## 5. Main Functional Modules
 
@@ -55,42 +51,21 @@ StartupHub aims to bring these activities into one organized platform.
 2. Student profile management
 3. Startup and team management
 4. Application submission and tracking
-5. Screening and document review
-6. Evaluation and decision management
-7. Mentor assignment and mentorship sessions
-8. Milestones and progress reports
-9. Notifications and announcements
-10. Administrative dashboard and reports
+5. Evaluation and decision management
+6. Mentor assignment
+7. Notifications
+8. Administrative dashboard and reports
 
-## 6. Proposed Application Lifecycle
+## 6. Application Status Lifecycle
 
-The following lifecycle is a starting proposal and must be confirmed with the incubation organization:
+The current database schema permits these application statuses:
 
 ```text
-Draft
-  |
-  v
-Submitted
-  |
-  v
-Under Screening
-  |
-  +----> Correction Required ----> Resubmitted
-  |                                  |
-  +----------------------------------+
-  |
-  v
-Under Evaluation
-  |
-  v
-Shortlisted
-  |
-  +----> Approved ----> Incubating
-  |
-  +----> Rejected
+pending → under_review → accepted
+                     └→ rejected
 ```
 
-The final statuses, decision rules, and who can change each status should be confirmed before implementation.
+The agreed workflow does not include reopening accepted or rejected applications. The atomic database RPC that enforces transitions and records status history is still a required integration dependency.
 
 ## 7. Technology Stack
 
@@ -100,12 +75,12 @@ The final statuses, decision rules, and who can change each status should be con
 | Backend | Node.js, Express.js |
 | Database | Supabase (PostgreSQL) |
 
-The planned backend will connect to Supabase PostgreSQL using `pg` and SQL queries. Prisma is not included.
+The Express backend uses `@supabase/supabase-js` to access Supabase Auth, PostgreSQL, and (for private application documents) Supabase Storage. Requests use the authenticated user JWT so PostgreSQL Row Level Security remains active. Prisma and direct `pg` queries are not used by the current backend.
 
 ## 8. Project Scope
 
-The initial scope covers the three user roles and the core startup application and incubation workflows. Features such as automated document verification, advanced analytics, and external integrations may be considered later.
+The implemented schema currently covers users, profiles, startups, memberships, applications, application documents/history, mentor assignments, evaluations, notifications, and evaluation criteria/scores. Screening workflows, mentorship sessions, milestones, and progress reports are not represented in the supplied schema and remain future scope.
 
 ## 9. Current Status
 
-The project currently has a Figma-generated frontend source. Backend services, database schema, authentication, and full integration are planned and should not be considered implemented until completed and tested.
+The project has a Figma-generated React frontend, an Express backend source tree, and a supplied Supabase schema/RLS design. The backend source has not completed its authorized integration testing phase. Auth profile/role trigger, atomic application-status RPC, and private Storage bucket policies remain database-side dependencies.
