@@ -147,7 +147,8 @@ CREATE TABLE IF NOT EXISTS public.evaluations (
     feedback TEXT,
     recommendation VARCHAR(30)
         CHECK (recommendation IS NULL OR recommendation IN ('accept','reject','reconsider')),
-    evaluated_at TIMESTAMPTZ DEFAULT NOW()
+    evaluated_at TIMESTAMPTZ DEFAULT NOW(),
+    created_at TIMESTAMPTZ DEFAULT NOW()
 );
 -- 13. Evaluation Criteria Table
 CREATE TABLE IF NOT EXISTS public.evaluation_criteria (
