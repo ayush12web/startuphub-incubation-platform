@@ -6,6 +6,9 @@ import StudentDashboard from "./pages/StudentDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import MentorDashboard from "./pages/MentorDashboard";
 
+import { supabase } from "./services/supabase";
+import { apiRequest } from "./services/api";
+
 function Brand({ light = false }) {
   return (
     <div className={`brand ${light ? "brand-light" : ""}`}>
@@ -13,7 +16,7 @@ function Brand({ light = false }) {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
           <path d="M14 5c3.5-3.5 6.8-2.8 6.8-2.8S21.5 5.5 18 9l-5 5-5-5 6-4Z" />
           <path d="m9 8-4 1-2 3 5 1M17 10l-1 6-3 2-1-5" />
-          <path d="M7 17c-1.5.3-2.7 1.5-3 3 1.5-.3 2.7-1.5 3-3Z" />
+          <path d="M7 17c-1.5.3-2.7 1.5-3 3 1.5-.3 2.7-.5 3-3Z" />
         </svg>
       </span>
       <span>Startup<span>Hub</span></span>
@@ -78,16 +81,16 @@ function AuthInput({
   );
 }
 
-function Login({ onSignup, onForgot, onLogin }) {
+function Login({ onSignup, onForgot, onLogin, loading, error }) {
   const [role, setRole] = useState("student");
   const [showPassword, setShowPassword] = useState(false);
-  const [email, setEmail] = useState("demo@startuphub.edu");
-  const [password, setPassword] = useState("startuphub");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(true);
 
   function handleSubmit(e) {
     e.preventDefault();
-    onLogin(role);
+    onLogin(email, password, role);
   }
 
   return (
@@ -146,8 +149,10 @@ function Login({ onSignup, onForgot, onLogin }) {
           <button type="button" onClick={onForgot}>Forgot password?</button>
         </div>
 
-        <button className="primary-btn full" type="submit">
-          Sign in securely <Icon name="arrow" />
+        {error && <p role="alert" style={{ color: "#d33", marginBottom: 12 }}>{error}</p>}
+
+        <button className="primary-btn full" type="submit" disabled={loading}>
+          {loading ? "Signing in..." : <>Sign in securely <Icon name="arrow" /></>}
         </button>
       </form>
 
@@ -165,7 +170,7 @@ function Login({ onSignup, onForgot, onLogin }) {
   );
 }
 
-function Signup({ onLogin }) {
+function Signup({ onLogin, onSignup, loading, error, message }) {
   const [showPassword, setShowPassword] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -174,7 +179,7 @@ function Signup({ onLogin }) {
 
   function handleSubmit(e) {
     e.preventDefault();
-    alert("Your signup form has been completed. Account creation will be connected later.");
+    onSignup(name, email, password);
   }
 
   return (
@@ -224,8 +229,11 @@ function Signup({ onLogin }) {
           </label>
         </div>
 
-        <button className="primary-btn full" type="submit" disabled={!accepted}>
-          Create student account <Icon name="arrow" />
+        {error && <p role="alert" style={{ color: "#d33", marginBottom: 12 }}>{error}</p>}
+        {message && <p role="status" style={{ color: "green", marginBottom: 12 }}>{message}</p>}
+
+        <button className="primary-btn full" type="submit" disabled={!accepted || loading}>
+          {loading ? "Creating account..." : <>Create student account <Icon name="arrow" /></>}
         </button>
       </form>
 
@@ -243,12 +251,12 @@ function Signup({ onLogin }) {
   );
 }
 
-function ForgotPassword({ onLogin }) {
+function ForgotPassword({ onLogin, onReset, loading, error, message }) {
   const [email, setEmail] = useState("");
 
   function handleSubmit(e) {
     e.preventDefault();
-    alert("Password reset link functionality will be connected later.");
+    onReset(email);
   }
 
   return (
@@ -256,6 +264,7 @@ function ForgotPassword({ onLogin }) {
       <button className="back-link" type="button" onClick={onLogin}>
         ← Back to login
       </button>
+
       <span className="auth-form-icon"><Icon name="mail" size={25} /></span>
       <h2>Reset your password</h2>
       <p>Enter your college email and we'll send you a secure reset link.</p>
@@ -268,8 +277,12 @@ function ForgotPassword({ onLogin }) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
-        <button className="primary-btn full" type="submit">
-          Send reset link <Icon name="arrow" />
+
+        {error && <p role="alert" style={{ color: "#d33", marginBottom: 12 }}>{error}</p>}
+        {message && <p role="status" style={{ color: "green", marginBottom: 12 }}>{message}</p>}
+
+        <button className="primary-btn full" type="submit" disabled={loading}>
+          {loading ? "Sending..." : <>Send reset link <Icon name="arrow" /></>}
         </button>
       </form>
     </div>
@@ -334,14 +347,137 @@ export default function App() {
   const [loggedIn, setLoggedIn] = useState(false);
   const [selectedRole, setSelectedRole] = useState("student");
 
-  function handleLogin(role) {
-    setSelectedRole(role);
-    setLoggedIn(true);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+
+  async function handleLogin(email, password, chosenRole) {
+    setLoading(true);
+    setError("");
+    setMessage("");
+
+    try {
+      const result = await apiRequest("/api/auth/login", {
+        method: "POST",
+        auth: false,
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (!result.session?.access_token || !result.session?.refresh_token) {
+        throw new Error("Login did not return a valid session. Please try again.");
+      }
+
+      const { error: sessionError } = await supabase.auth.setSession({
+        access_token: result.session.access_token,
+        refresh_token: result.session.refresh_token,
+      });
+
+      if (sessionError) throw sessionError;
+
+      const profile = await apiRequest("/api/auth/me");
+
+      if (!profile.role) {
+        throw new Error("Your account does not have an assigned StartupHub role yet.");
+      }
+
+      if (profile.role !== chosenRole) {
+        throw new Error(
+          `This account is registered as ${profile.role}, not ${chosenRole}. Please select the correct role.`
+        );
+      }
+
+      setSelectedRole(profile.role);
+      setLoggedIn(true);
+    } catch (err) {
+      await supabase.auth.signOut();
+      setError(err.message || "Login failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   }
 
-  function handleLogout() {
-    setLoggedIn(false);
-    setMode("login");
+  async function handleSignup(name, email, password) {
+    setLoading(true);
+    setError("");
+    setMessage("");
+
+    try {
+      const result = await apiRequest("/api/auth/register", {
+        method: "POST",
+        auth: false,
+        body: JSON.stringify({
+          full_name: name,
+          email,
+          password,
+        }),
+      });
+
+      if (result.session?.access_token && result.session?.refresh_token) {
+        const { error: sessionError } = await supabase.auth.setSession({
+          access_token: result.session.access_token,
+          refresh_token: result.session.refresh_token,
+        });
+
+        if (sessionError) throw sessionError;
+
+        const profile = await apiRequest("/api/auth/me");
+
+        if (profile.role === "student") {
+          setSelectedRole("student");
+          setLoggedIn(true);
+          return;
+        }
+
+        setMessage(
+          "Your account was created, but a StartupHub role has not yet been assigned. Please contact your administrator."
+        );
+        await supabase.auth.signOut();
+      } else {
+        setMessage(
+          result.message || "Account created. Please verify your email before signing in."
+        );
+      }
+    } catch (err) {
+      setError(err.message || "Signup failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleReset(email) {
+    setLoading(true);
+    setError("");
+    setMessage("");
+
+    try {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(
+        email.trim().toLowerCase(),
+        { redirectTo: window.location.origin }
+      );
+
+      if (resetError) throw resetError;
+
+      setMessage("If an account exists for this email, a password reset link will be sent.");
+    } catch (err) {
+      setError(err.message || "Unable to send the reset link.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleLogout() {
+    try {
+      await apiRequest("/api/auth/logout", { method: "POST" });
+    } catch (err) {
+      console.error("Backend logout:", err.message);
+    } finally {
+      await supabase.auth.signOut();
+      setLoggedIn(false);
+      setSelectedRole("student");
+      setMode("login");
+      setError("");
+      setMessage("");
+    }
   }
 
   if (loggedIn) {
@@ -369,18 +505,48 @@ export default function App() {
 
         {mode === "login" && (
           <Login
-            onSignup={() => setMode("signup")}
-            onForgot={() => setMode("forgot")}
+            onSignup={() => {
+              setError("");
+              setMessage("");
+              setMode("signup");
+            }}
+            onForgot={() => {
+              setError("");
+              setMessage("");
+              setMode("forgot");
+            }}
             onLogin={handleLogin}
+            loading={loading}
+            error={error}
           />
         )}
 
         {mode === "signup" && (
-          <Signup onLogin={() => setMode("login")} />
+          <Signup
+            onLogin={() => {
+              setError("");
+              setMessage("");
+              setMode("login");
+            }}
+            onSignup={handleSignup}
+            loading={loading}
+            error={error}
+            message={message}
+          />
         )}
 
         {mode === "forgot" && (
-          <ForgotPassword onLogin={() => setMode("login")} />
+          <ForgotPassword
+            onLogin={() => {
+              setError("");
+              setMessage("");
+              setMode("login");
+            }}
+            onReset={handleReset}
+            loading={loading}
+            error={error}
+            message={message}
+          />
         )}
 
         <p className="secure-note">
