@@ -148,6 +148,7 @@ export const getStudentDashboard = async (req, res) => {
       },
     });
   } catch (error) {
+    console.error("Student dashboard error:", error);
     return res.status(500).json({
       success: false,
       message: "Unable to retrieve student dashboard",

@@ -266,8 +266,9 @@ export const getApplicationStatusHistory = async (req, res) => {
       data,
     });
   } catch (error) {
-    return sendServerError(res, "Unable to retrieve application history");
-  }
+  console.error("Application history error:", error);
+  return sendServerError(res, "Unable to retrieve application history");
+}
 };
 
 export const changeApplicationStatus = async (req, res) => {
